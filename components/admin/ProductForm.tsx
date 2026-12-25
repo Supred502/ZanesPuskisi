@@ -85,12 +85,12 @@ export function ProductForm({ id, user, onDone }: { id: string | null; user: Use
       return next;
     });
 
-  const priceNum = Number(price.replace(",", "."));
+  const priceNum = Number(price.replace(",", ".")); // blank = 0 = no price (gallery pieces only)
   const holidayNum = Number(holidayPrice.replace(",", "."));
   const errors = {
     name: (!name.trim() && "Ieraksti nosaukumu.") || (name.trim().length > 200 && "Nosaukums var būt līdz 200 zīmēm."),
     description: description.trim().length > 5000 && "Apraksts var būt līdz 5000 zīmēm.",
-    price: !(priceNum > 0) && "Cenai jābūt lielākai par 0.",
+    price: (available ? !(priceNum > 0) : !(priceNum >= 0)) && (available ? "Lai liktu pārdošanā, ieraksti cenu." : "Cena nav pareiza."),
     pics: (!pics.length && "Pievieno vismaz vienu attēlu.") || (pics.length > 20 && "Ne vairāk kā 20 attēli vienam produktam."),
     holiday: holiday && !(holidayNum > 0 && holidayNum < priceNum) && "Svētku cenai jābūt mazākai par parasto cenu.",
     tiktok: tiktok.trim() !== "" && !/^https:\/\/(www\.|vm\.|m\.)?tiktok\.com\//.test(tiktok.trim()) && "Saitei jāsākas ar https://www.tiktok.com/…",
@@ -217,7 +217,7 @@ export function ProductForm({ id, user, onDone }: { id: string | null; user: Use
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label htmlFor="price" className="label">Cena (€)</label>
+              <label htmlFor="price" className="label">Cena (€) {!available && <span className="font-normal text-ink-soft">(nav obligāti)</span>}</label>
               <input id="price" className="input" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} />
               {show("price")}
             </div>

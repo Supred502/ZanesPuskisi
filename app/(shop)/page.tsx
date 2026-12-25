@@ -2,16 +2,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Hand, MessageCircle, Package } from "lucide-react";
 import { ProductGrid } from "@/components/ProductCard";
-import { getProducts } from "@/lib/data";
+import { getContent, getProducts } from "@/lib/data";
 import { CATEGORIES } from "@/lib/catalog";
+import { heroProducts } from "@/lib/content";
 import { waHref } from "@/lib/site";
 
 export default async function Home() {
-  const products = await getProducts();
+  const [products, { hero, texts: t, photos }] = await Promise.all([getProducts(), getContent()]);
   const available = products.filter((p) => p.available);
   const past = products.filter((p) => !p.available);
-  // Past works first: they are the proven, nicely photographed pieces
-  const heroPics = [...past, ...available].filter((p) => p.images[0]).slice(0, 3);
+  const heroPics = heroProducts(products, hero);
   const pastByCategory = CATEGORIES.map((c) => ({ c, items: past.filter((p) => p.category === c && p.images[0]) })).filter((g) => g.items.length);
 
   return (
@@ -21,10 +21,10 @@ export default async function Home() {
         <div>
           <p className="eyebrow">Roku darbs Latvijā</p>
           <h1 className="mt-2 font-display text-[2.6rem] leading-[1.2] text-balance min-[380px]:text-[3.1rem] sm:text-6xl lg:text-7xl">
-            Roku darbi ar mazliet <span className="text-gold">maģijas</span>
+            {t.heroTitle} <span className="text-gold">{t.heroGold}</span>
           </h1>
           <p className="mt-4 max-w-lg text-ink-soft sm:text-lg">
-            Ziedi, dāvanas un dekori, kas tapuši ar rokām, ar rūpību un mīlestību. Dzimšanas dienai, svētkiem vai vienkārši tāpat.
+            {t.heroText}
           </p>
           <div className="mt-6 grid gap-2 min-[360px]:grid-cols-2 sm:flex sm:gap-3">
             <Link href="/produkti" className="btn btn-primary sm:!px-6">
@@ -57,8 +57,8 @@ export default async function Home() {
           <ProductGrid products={available.slice(0, 8)} />
         ) : (
           <div className="card bg-soft p-8 text-center">
-            <p className="text-xl font-semibold">Šobrīd gatavu darbu nav</p>
-            <p className="mt-2 text-ink-soft">Bet jaunu var izveidot tieši tev: izvēlies krāsas un stilu.</p>
+            <p className="text-xl font-semibold">{t.emptyTitle}</p>
+            <p className="mt-2 text-ink-soft">{t.emptyText}</p>
             <a href={waHref()} target="_blank" rel="noopener" className="btn btn-primary mt-5">Pasūtīt savu darbu</a>
           </div>
         )}
@@ -71,9 +71,9 @@ export default async function Home() {
           <h2 id="ka-pasutit" className="mt-1 font-display text-4xl leading-[1.2] md:text-5xl">Kā pasūtīt</h2>
           <ol className="mt-6 grid gap-3 md:mt-8 md:grid-cols-3 md:gap-6">
             {[
-              [Hand, "Izvēlies", "Paņem kādu no pieejamajiem darbiem vai iedvesmojies no iepriekšējiem."],
-              [MessageCircle, "Uzraksti", "Spied „Pasūtīt”, un WhatsApp atvērsies ar gatavu ziņu. Vienojamies par krāsām un termiņu."],
-              [Package, "Saņem", "Vienojamies par saņemšanu, un darbs ir tavs: gatavs dāvināšanai."],
+              [Hand, t.step1Title, t.step1Text],
+              [MessageCircle, t.step2Title, t.step2Text],
+              [Package, t.step3Title, t.step3Text],
             ].map(([Icon, title, text], i) => {
               const I = Icon as typeof Hand;
               return (
@@ -117,14 +117,12 @@ export default async function Home() {
       <section className="wrap py-6 md:py-10" aria-labelledby="par">
         <div className="card grid items-center md:grid-cols-[1fr_1.4fr]">
           <div className="relative aspect-[16/9] bg-soft md:aspect-auto md:h-full md:min-h-80">
-            <Image src="/darbnica.jpeg" alt="Darbnīca, kurā top darbi" fill sizes="(min-width: 768px) 40vw, 100vw" className="object-cover" />
+            <Image src={photos.workshop} alt="Darbnīca, kurā top darbi" fill sizes="(min-width: 768px) 40vw, 100vw" className="object-cover" />
           </div>
           <div className="p-5 sm:p-10">
             <p className="eyebrow">Par mani</p>
-            <h2 id="par" className="mt-2 font-display text-4xl leading-[1.2] md:text-5xl">Viss sākās ar manām kāzām</h2>
-            <p className="mt-4 text-ink-soft">
-              Pirmos ziedus veidoju savām kāzām, pirmos satīna pušķīšus kolēģēm Sieviešu dienā. Kopš tā laika katrs darbs top nesteidzīgi, ar uzmanību pret detaļām un sirds siltumu.
-            </p>
+            <h2 id="par" className="mt-2 font-display text-4xl leading-[1.2] md:text-5xl">{t.teaserTitle}</h2>
+            <p className="mt-4 whitespace-pre-line text-ink-soft">{t.teaserText}</p>
             <Link href="/par-mani" className="btn btn-ghost mt-6">Lasīt vairāk</Link>
           </div>
         </div>

@@ -3,16 +3,17 @@ import { Suspense } from "react";
 import { CatalogBrowser } from "@/components/CatalogBrowser";
 import { PageHead } from "@/components/PageHead";
 import { ProductGrid } from "@/components/ProductCard";
-import { getProducts } from "@/lib/data";
+import { getContent, getProducts } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Iedvesma", description: "Iepriekš veidotie roku darbi, dāvanas un dekori. Patīk kāds? Varu izveidot līdzīgu." };
 
 export default async function InspirationPage() {
-  const past = (await getProducts()).filter((p) => !p.available);
+  const [products, { texts: t }] = await Promise.all([getProducts(), getContent()]);
+  const past = products.filter((p) => !p.available);
   return (
     <div className="wrap">
       <PageHead eyebrow="Iepriekšējie darbi" title="Darbu galerija">
-        Iepriekš veidoti darbi iedvesmai. Līdzīgu var izveidot arī tev. Atver kādu un spied „Pasūtīt līdzīgu”.
+        {t.galleryText}
       </PageHead>
       <Suspense fallback={<ProductGrid products={past} />}>
         <CatalogBrowser products={past} sortable={false} />

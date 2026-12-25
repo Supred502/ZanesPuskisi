@@ -8,6 +8,7 @@ import { LogOut, Store } from "lucide-react";
 import { ADMIN_UIDS, app } from "@/lib/firebase";
 import { ProductList } from "@/components/admin/ProductList";
 import { ProductForm } from "@/components/admin/ProductForm";
+import { ContentForm } from "@/components/admin/ContentForm";
 import { markAdmin } from "@/components/AdminTools";
 
 const auth = getAuth(app);
@@ -16,7 +17,7 @@ const auth = getAuth(app);
 export function AdminApp() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [error, setError] = useState("");
-  const editing = useSearchParams().get("p"); // "jauns" = new product
+  const editing = useSearchParams().get("p"); // "jauns" = new product, "teksti" = shop texts and photos
 
   useEffect(
     () =>
@@ -73,7 +74,7 @@ export function AdminApp() {
           </div>
         </div>
       </header>
-      {editing ? <ProductForm key={editing} id={editing === "jauns" ? null : editing} user={user} /> : <ProductList />}
+      {editing === "teksti" ? <ContentForm user={user} /> : editing ? <ProductForm key={editing} id={editing === "jauns" ? null : editing} user={user} /> : <ProductList />}
     </>
   );
 }

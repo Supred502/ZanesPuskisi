@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -9,8 +10,18 @@ const LINKS = [
   { href: "/par-mani", label: "Par mani" },
 ];
 
+/** Suspense: a product page rebuilt after an admin save doesn't know its URL yet; without this the whole page fails. */
 export function NavLinks({ className = "" }: { className?: string }) {
-  const path = usePathname();
+  return (
+    <Suspense fallback={<Links className={className} />}>
+      <ActiveLinks className={className} />
+    </Suspense>
+  );
+}
+
+const ActiveLinks = ({ className }: { className: string }) => <Links className={className} path={usePathname()} />;
+
+function Links({ className, path }: { className: string; path?: string }) {
   return (
     <nav aria-label="Galvenā izvēlne" className={className}>
       {LINKS.map((l) => {

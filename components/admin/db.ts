@@ -1,13 +1,15 @@
 "use client";
 
 import { getAuth } from "firebase/auth";
-import { addDoc, collection, deleteDoc, doc, getFirestore, serverTimestamp, updateDoc } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getFirestore, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 import { deleteObject, getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { app, firebaseConfig } from "@/lib/firebase";
 import { shrinkImage } from "@/lib/resize";
 import { refreshCatalog } from "@/app/admin/actions";
+import type { PhotoKey, TextKey } from "@/lib/content";
 
 export const db = getFirestore(app);
+export const contentDoc = doc(db, "site", "content");
 const storage = getStorage(app);
 
 export type ProductInput = {
@@ -58,6 +60,20 @@ export async function saveProduct(id: string | null, data: ProductInput, removed
 
 export async function setAvailable(id: string, available: boolean) {
   await updateDoc(doc(db, "products", id), { available });
+  await refresh();
+}
+
+/** The 3 main-page picks, in order. */
+export async function saveHero(ids: string[]) {
+  await setDoc(contentDoc, { hero: ids }, { merge: true });
+  await refresh();
+}
+
+export async function saveContent(texts: Partial<Record<TextKey, string>>, photos: Partial<Record<PhotoKey, string>>, replaced: string[]) {
+  // Leave out an empty map: merging one would erase everything saved under it
+  const data = { ...(Object.keys(texts).length && { texts }), ...(Object.keys(photos).length && { photos }) };
+  await setDoc(contentDoc, data, { merge: true });
+  await deleteImages(replaced); // only after the site no longer points at them
   await refresh();
 }
 

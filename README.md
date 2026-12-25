@@ -25,6 +25,7 @@
 **For the shop owner** (`/admin`, Google login for three admin accounts)
 - Add and edit products, drag-and-drop photos (shrunk to WebP in the browser before upload), reorder, pick the cover
 - One tap to move a piece to the past-work gallery
+- Pick the three main-page pieces, and edit the shop's texts and photos
 - Changes show on the public site within a few minutes
 
 ## Run it yourself

@@ -8,8 +8,9 @@ import { Gallery } from "@/components/Gallery";
 import { Badge, ProductGrid } from "@/components/ProductCard";
 import { ShareButton } from "@/components/ShareButton";
 import { WishButton } from "@/components/WishButton";
-import { getProduct, getProducts } from "@/lib/data";
+import { getContent, getProduct, getProducts } from "@/lib/data";
 import { currentPrice, formatPrice, orderMessage } from "@/lib/catalog";
+import { lines } from "@/lib/content";
 import { SITE_URL, waHref } from "@/lib/site";
 
 export async function generateStaticParams() {
@@ -36,6 +37,7 @@ export default function ProductPage({ params }: PageProps<"/produkti/[id]">) {
 async function ProductDetails({ params }: Pick<PageProps<"/produkti/[id]">, "params">) {
   const p = await getProduct((await params).id);
   if (!p) notFound();
+  const { texts: t } = await getContent();
   const url = `${SITE_URL}/produkti/${p.id}`;
   const price = currentPrice(p);
   const onSale = price < p.price;
@@ -69,13 +71,13 @@ async function ProductDetails({ params }: Pick<PageProps<"/produkti/[id]">, "par
             </p>
           ) : (
             <p className="mt-4 rounded-md border border-line bg-soft/60 p-4 text-ink-soft">
-              Šis ir iepriekš veidots darbs iedvesmai. Varu izveidot līdzīgu, arī citās krāsās.
+              {t.galleryNote}
             </p>
           )}
 
           {p.description && <p className="mt-6 whitespace-pre-line text-ink-soft">{p.description}</p>}
 
-          <AdminProductActions id={p.id} available={p.available} />
+          <AdminProductActions id={p.id} available={p.available} price={p.price} />
 
           <div className="mt-8 hidden flex-wrap gap-3 md:flex">
             <a href={order} target="_blank" rel="noopener" className="btn btn-primary flex-1 !text-base">
@@ -89,8 +91,8 @@ async function ProductDetails({ params }: Pick<PageProps<"/produkti/[id]">, "par
           </div>
 
           <ul className="mt-8 space-y-2 border-t border-line pt-6 text-sm text-ink-soft">
-            {["Roku darbs, katrs ir unikāls", "Krāsas, stilu un budžetu var pielāgot", "Dāvanu noformējums pēc vēlēšanās"].map((t) => (
-              <li key={t} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-ok" aria-hidden />{t}</li>
+            {lines(t.productPoints).map((l, i) => (
+              <li key={i} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-ok" aria-hidden />{l}</li>
             ))}
           </ul>
         </div>

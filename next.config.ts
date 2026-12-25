@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Cloud Run's disk is the server's own 512 MB memory: without this, every made-up /produkti/… address or photo
+  // link leaves files there until it crashes. Pages use the size-limited memory cache; the CDN caches photos.
+  experimental: { isrFlushToDisk: false },
   images: {
     // Product photos live in Firebase Storage; next/image resizes them to WebP per screen size.
     // No `search` key: Firebase links carry ?alt=media&token=…, which a URL() pattern would reject.

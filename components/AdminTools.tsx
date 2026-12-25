@@ -63,6 +63,8 @@ const ProductForm = dynamic(() => import("@/components/admin/ProductForm").then(
   loading: () => <p className="py-16 text-center text-ink-soft">Ielādē…</p>,
 });
 
+export const NEEDS_PRICE = "Lai liktu pārdošanā, vispirms ieraksti cenu: spied „Rediģēt”.";
+
 const HASH = "#rediget"; // the open editor gets its own history entry, so the browser's Back button closes it
 
 /** Gold strip under the header + the editor overlay. Renders nothing for customers. */
@@ -141,6 +143,7 @@ export function AdminBar() {
             <Plus className="size-4" aria-hidden />Pievienot produktu
           </button>
           <Link href="/admin" className="btn btn-ghost !min-h-9 !px-3">Visi produkti</Link>
+          <Link href="/admin?p=teksti" className="btn btn-ghost !min-h-9 !px-3">Teksti un bildes</Link>
           <button type="button" className="btn btn-ghost ml-auto !min-h-9 !px-3" onClick={logout}>
             <LogOut className="size-4" aria-hidden /><span className="hidden sm:inline">Iziet</span><span className="sr-only sm:hidden">Iziet</span>
           </button>
@@ -174,7 +177,7 @@ export function AdminBar() {
 }
 
 /** "Rediģēt" + available/gallery toggle on a product page. */
-export function AdminProductActions({ id, available }: { id: string; available: boolean }) {
+export function AdminProductActions({ id, available, price }: { id: string; available: boolean; price: number }) {
   const user = useAdmin();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -183,6 +186,7 @@ export function AdminProductActions({ id, available }: { id: string; available: 
   if (!user) return null;
 
   async function toggle() {
+    if (!now && !price) return setError(NEEDS_PRICE);
     setBusy(true);
     setError("");
     try {
