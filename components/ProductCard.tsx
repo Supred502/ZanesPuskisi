@@ -25,7 +25,6 @@ export function ProductCard({ product: p, priority = false }: { product: Product
           <Flower2 className="absolute inset-0 m-auto size-10 text-brand/30" aria-hidden />
         )}
         <div className="absolute top-2 left-2 flex flex-col items-start gap-1">
-          {!p.available && <Badge className="bg-surface/95 text-ink-soft">Pārdots</Badge>}
           {p.available && onSale && <Badge className="bg-gold-bg text-gold">Svētku cena</Badge>}
         </div>
       </div>

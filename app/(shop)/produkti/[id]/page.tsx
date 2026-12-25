@@ -44,7 +44,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/produkti/[id]">, "par
   const order = waHref(p.available ? orderMessage(p, url) : `Sveiki! Vēlos pasūtīt līdzīgu darbu kā „${p.name}”.\n${url}`);
 
   return (
-    <div className="wrap pt-6 pb-24 md:pb-0">
+    <div className="wrap pt-6">
       <Link href={back.href} className="inline-flex items-center gap-1 text-sm text-ink-soft hover:text-brand">
         <ChevronLeft className="size-4" aria-hidden /> {back.label}
       </Link>
@@ -57,7 +57,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/produkti/[id]">, "par
         <div className="md:sticky md:top-24 md:self-start">
           <div className="flex flex-wrap gap-2">
             <Badge className="bg-soft text-brand">{p.category}</Badge>
-            {p.available ? <Badge className="bg-ok-bg text-ok">Pieejams</Badge> : <Badge className="bg-line/60 text-ink-soft">Pārdots</Badge>}
+            {p.available && <Badge className="bg-ok-bg text-ok">Pieejams</Badge>}
             {p.available && onSale && <Badge className="bg-gold-bg text-gold"><Sparkles className="mr-1 inline size-3" aria-hidden />Svētku piedāvājums</Badge>}
           </div>
           <h1 className="mt-4 text-3xl leading-tight font-semibold text-balance sm:text-4xl">{p.name}</h1>
@@ -69,7 +69,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/produkti/[id]">, "par
             </p>
           ) : (
             <p className="mt-4 rounded-md border border-line bg-soft/60 p-4 text-ink-soft">
-              Šis darbs jau ir atradis mājas, bet varu izveidot līdzīgu, arī citās krāsās.
+              Šis ir iepriekš veidots darbs iedvesmai. Varu izveidot līdzīgu, arī citās krāsās.
             </p>
           )}
 
@@ -96,19 +96,19 @@ async function ProductDetails({ params }: Pick<PageProps<"/produkti/[id]">, "par
         </div>
       </article>
 
-      {/* Phones: order button always in reach */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg/95 p-3 backdrop-blur md:hidden">
-        <a href={order} target="_blank" rel="noopener" className="btn btn-primary w-full !text-base">
-          <MessageCircle className="size-5" aria-hidden /> {p.available ? `Pasūtīt · ${formatPrice(price)}` : "Pasūtīt līdzīgu"}
-        </a>
-      </div>
-
       {related.length > 0 && (
         <section className="mt-20" aria-labelledby="lidzigi">
           <h2 id="lidzigi" className="mb-6 font-display text-4xl leading-[1.2] md:text-5xl">Līdzīgi darbi</h2>
           <ProductGrid products={related} />
         </section>
       )}
+
+      {/* Phones: order button in reach until the footer, which it must not cover */}
+      <div className="sticky bottom-0 z-20 -mx-4 mt-12 sm:-mx-6 border-t border-line bg-bg/95 p-3 backdrop-blur md:hidden">
+        <a href={order} target="_blank" rel="noopener" className="btn btn-primary w-full !text-base">
+          <MessageCircle className="size-5" aria-hidden /> {p.available ? `Pasūtīt · ${formatPrice(price)}` : "Pasūtīt līdzīgu"}
+        </a>
+      </div>
     </div>
   );
 }

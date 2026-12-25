@@ -8,7 +8,7 @@ import { Flower2, Pencil, Plus, Search } from "lucide-react";
 import { db, setAvailable } from "@/components/admin/db";
 import { byNewest, currentPrice, formatPrice, toProduct, type Product } from "@/lib/catalog";
 
-type Tab = "pieejami" | "pardoti" | "visi";
+type Tab = "pieejami" | "galerija" | "visi";
 
 export function ProductList() {
   const [products, setProducts] = useState<Product[] | null>(null);
@@ -41,7 +41,7 @@ export function ProductList() {
 
   if (!products) return <p className="wrap py-16 text-center text-ink-soft">{error || "Ielādē…"}</p>;
 
-  const counts = { pieejami: products.filter((p) => p.available).length, pardoti: products.filter((p) => !p.available).length, visi: products.length };
+  const counts = { pieejami: products.filter((p) => p.available).length, galerija: products.filter((p) => !p.available).length, visi: products.length };
   const needle = q.trim().toLocaleLowerCase("lv");
   const shown = products
     .filter((p) => (tab === "visi" ? true : tab === "pieejami" ? p.available : !p.available))
@@ -56,7 +56,7 @@ export function ProductList() {
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="flex gap-2" role="group" aria-label="Filtrs">
-          {([["pieejami", "Pieejamie"], ["pardoti", "Pārdotie"], ["visi", "Visi"]] as const).map(([t, l]) => (
+          {([["pieejami", "Pieejamie"], ["galerija", "Galerija"], ["visi", "Visi"]] as const).map(([t, l]) => (
             <button key={t} aria-pressed={tab === t} className="chip" onClick={() => setTab(t)}>
               {l} <span className="ml-1.5 opacity-70">{counts[t]}</span>
             </button>
@@ -85,9 +85,9 @@ export function ProductList() {
               className={`btn shrink-0 !min-h-9 !px-3 text-xs ${p.available ? "border-ok/30 bg-ok-bg text-ok" : "btn-ghost"}`}
               onClick={() => toggle(p)}
               disabled={busy === p.id}
-              title="Mainīt: pieejams / pārdots"
+              title="Mainīt: pieejams / galerijā"
             >
-              {busy === p.id ? "…" : p.available ? "Pieejams" : "Pārdots"}
+              {busy === p.id ? "…" : p.available ? "Pieejams" : "Galerijā"}
             </button>
             <Link href={`/admin?p=${p.id}`} className="btn-icon shrink-0" aria-label={`Rediģēt „${p.name}”`}><Pencil className="size-4" aria-hidden /></Link>
           </li>

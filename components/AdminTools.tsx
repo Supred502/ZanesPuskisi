@@ -173,7 +173,7 @@ export function AdminBar() {
   );
 }
 
-/** "Rediģēt" + sold/available toggle on a product page. */
+/** "Rediģēt" + available/gallery toggle on a product page. */
 export function AdminProductActions({ id, available }: { id: string; available: boolean }) {
   const user = useAdmin();
   const router = useRouter();
@@ -204,7 +204,7 @@ export function AdminProductActions({ id, available }: { id: string; available: 
       </button>
       <button type="button" className="btn btn-ghost" onClick={toggle} disabled={busy}>
         {now ? <CheckCircle2 className="size-4" aria-hidden /> : <Undo2 className="size-4" aria-hidden />}
-        {busy ? "Saglabā…" : now ? "Atzīmēt kā pārdotu" : "Atzīmēt kā pieejamu"}
+        {busy ? "Saglabā…" : now ? "Pārvietot uz galeriju" : "Atzīmēt kā pieejamu"}
       </button>
       {error && <p role="alert" className="w-full text-sm text-danger">{error}</p>}
     </div>

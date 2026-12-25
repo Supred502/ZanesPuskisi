@@ -57,7 +57,7 @@ export default async function Home() {
           <ProductGrid products={available.slice(0, 8)} />
         ) : (
           <div className="card bg-soft p-8 text-center">
-            <p className="text-xl font-semibold">Šobrīd visi darbi ir izpārdoti</p>
+            <p className="text-xl font-semibold">Šobrīd gatavu darbu nav</p>
             <p className="mt-2 text-ink-soft">Bet jaunu var izveidot tieši tev: izvēlies krāsas un stilu.</p>
             <a href={waHref()} target="_blank" rel="noopener" className="btn btn-primary mt-5">Pasūtīt savu darbu</a>
           </div>
@@ -104,7 +104,7 @@ export default async function Home() {
                   <Image src={items[0].images[0]} alt="" fill sizes="(min-width: 768px) 33vw, 50vw" className="object-cover transition-transform duration-300 group-hover:scale-[1.04]" />
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-3 pt-10 text-white md:p-4">
                     <p className="text-sm leading-tight font-semibold [overflow-wrap:anywhere] md:text-base">{c}</p>
-                    <p className="text-xs opacity-90 md:text-sm">{items.length} darbi</p>
+                    <p className="text-xs opacity-90 md:text-sm">{items.length} {items.length % 10 === 1 && items.length % 100 !== 11 ? "darbs" : "darbi"}</p>
                   </div>
                 </Link>
               </li>

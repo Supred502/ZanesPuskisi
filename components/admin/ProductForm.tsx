@@ -142,7 +142,7 @@ export function ProductForm({ id, user, onDone }: { id: string | null; user: Use
     if (!id) return;
     const yes = await ask({
       title: `Dzēst „${name}”?`,
-      text: "To nevarēs atsaukt.\n\nJa darbs ir pārdots, labāk atzīmē to kā „Pārdots”: tad tas paliek galerijā „Iedvesma”.",
+      text: "To nevarēs atsaukt.\n\nJa darbs vairs nav pieejams, labāk izslēdz „Pieejams pārdošanā”: tad tas paliek galerijā „Iedvesma”.",
       ok: "Dzēst",
       danger: true,
     });

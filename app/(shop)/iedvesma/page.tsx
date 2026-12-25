@@ -12,7 +12,7 @@ export default async function InspirationPage() {
   return (
     <div className="wrap">
       <PageHead eyebrow="Iepriekšējie darbi" title="Darbu galerija">
-        Šie darbi jau atraduši mājas, bet līdzīgu var izveidot arī tev. Atver kādu un spied „Pasūtīt līdzīgu”.
+        Iepriekš veidoti darbi iedvesmai. Līdzīgu var izveidot arī tev. Atver kādu un spied „Pasūtīt līdzīgu”.
       </PageHead>
       <Suspense fallback={<ProductGrid products={past} />}>
         <CatalogBrowser products={past} sortable={false} />

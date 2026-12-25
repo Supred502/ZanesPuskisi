@@ -3,11 +3,13 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  poweredByHeader: false,
   images: {
-    // Product photos live in Firebase Storage; next/image resizes them to WebP/AVIF per screen size.
+    // Product photos live in Firebase Storage; next/image resizes them to WebP per screen size.
     // No `search` key: Firebase links carry ?alt=media&token=…, which a URL() pattern would reject.
     remotePatterns: [{ protocol: "https", hostname: "firebasestorage.googleapis.com", pathname: "/v0/b/zanes-puskisi-web.firebasestorage.app/o/**" }],
-    formats: ["image/avif", "image/webp"],
+    unoptimized: false, // Firebase App Hosting turns resizing off unless this is set explicitly
+    formats: ["image/webp"], // no AVIF: too slow to encode on the one small server
   },
   // Old site links still shared around (WhatsApp, TikTok, Google) keep working.
   async redirects() {

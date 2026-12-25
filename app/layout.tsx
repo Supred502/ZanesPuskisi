@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   title: { default: `${SITE_NAME} — roku darbi, dāvanas un dekori`, template: `%s · ${SITE_NAME}` },
   description,
   applicationName: SITE_NAME,
+  alternates: { canonical: "./" }, // each page's own address on SITE_URL, so www and old domains don't count as copies
   openGraph: { siteName: SITE_NAME, type: "website", locale: "lv_LV", description, images: ["/darbnica.jpeg"] },
   twitter: { card: "summary_large_image" },
 };
