@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { toProduct } from "./catalog.ts";
-import { PHOTOS, TEXTS, heroProducts, replaceHero, toContent } from "./content.ts";
+import { PHOTOS, TEXTS, heroProducts, replaceHero, sharePhoto, toContent } from "./content.ts";
 
 test("toContent falls back to defaults for missing, blank and foreign values", () => {
   assert.equal(toContent(undefined).texts.quote, TEXTS.quote.text);
@@ -24,4 +24,11 @@ test("heroProducts keeps the chosen order and fills gaps", () => {
 test("replaceHero replaces, or swaps when already picked", () => {
   assert.deepEqual(replaceHero(["a", "b", "c"], "b", "x"), ["a", "x", "c"]);
   assert.deepEqual(replaceHero(["a", "b", "c"], "a", "c"), ["c", "b", "a"]);
+});
+
+test("sharePhoto follows the workshop photo until it has its own", () => {
+  const url = (n: string) => `https://firebasestorage.googleapis.com/v0/b/zanes-puskisi-web.firebasestorage.app/o/${n}.webp`;
+  assert.equal(sharePhoto(toContent(undefined).photos), PHOTOS.workshop.src);
+  assert.equal(sharePhoto(toContent({ photos: { workshop: url("w") } }).photos), url("w"));
+  assert.equal(sharePhoto(toContent({ photos: { workshop: url("w"), share: url("s") } }).photos), url("s"));
 });

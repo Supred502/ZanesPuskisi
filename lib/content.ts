@@ -39,6 +39,7 @@ export const TEXTS = {
 export const PHOTOS = {
   workshop: { label: "Darbnīcas bilde (galvenajā lapā un „Par mani”)", src: "/darbnica.jpeg" },
   portrait: { label: "Tava bilde („Par mani”)", src: "/zane.jpg" },
+  share: { label: "Bilde, ko rāda, kad kādam nosūta veikala saiti (WhatsApp, Facebook)", src: "/darbnica.jpeg" },
 };
 
 export type TextKey = keyof typeof TEXTS;
@@ -69,6 +70,9 @@ export function toContent(d: Record<string, unknown> | undefined): SiteContent {
     photos: Object.fromEntries(PHOTO_KEYS.map((k) => [k, photo(k)])) as SiteContent["photos"],
   };
 }
+
+/** Link-preview photo: follows the workshop photo until it gets its own. */
+export const sharePhoto = (photos: SiteContent["photos"]) => (photos.share === PHOTOS.share.src ? photos.workshop : photos.share);
 
 /** The 3 main-page products. A pick that was deleted or has no photo is filled in with the newest other work. */
 export function heroProducts(products: Product[], ids: string[]): Product[] {

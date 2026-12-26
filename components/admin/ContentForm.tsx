@@ -6,7 +6,7 @@ import type { User } from "firebase/auth";
 import { getDoc } from "firebase/firestore";
 import { ChevronLeft, ImagePlus } from "lucide-react";
 import { contentDoc, saveContent, uploadImage } from "@/components/admin/db";
-import { PHOTOS, PHOTO_KEYS, TEXT_KEYS, field, toContent, type PhotoKey, type SiteContent, type TextKey } from "@/lib/content";
+import { PHOTOS, PHOTO_KEYS, TEXT_KEYS, field, sharePhoto, toContent, type PhotoKey, type SiteContent, type TextKey } from "@/lib/content";
 
 const GROUPS = [...new Set(TEXT_KEYS.map((k) => field(k).group))];
 
@@ -71,7 +71,7 @@ export function ContentForm({ user }: { user: User }) {
             {PHOTO_KEYS.map((k) => (
               <div key={k} className="rounded-md border border-line bg-surface p-3">
                 {/* eslint-disable-next-line @next/next/no-img-element -- local blob previews can't go through next/image */}
-                <img src={files[k]?.url ?? saved.photos[k]} alt="" className="aspect-[4/3] w-full rounded-md bg-soft object-cover" />
+                <img src={files[k]?.url ?? (k === "share" ? sharePhoto(saved.photos) : saved.photos[k])} alt="" className="aspect-[4/3] w-full rounded-md bg-soft object-cover" />
                 <p className="mt-2 text-sm">{PHOTOS[k].label}</p>
                 <label className="btn btn-ghost mt-3 w-full focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand">
                   <ImagePlus className="size-4" aria-hidden />Mainīt bildi
