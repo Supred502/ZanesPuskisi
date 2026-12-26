@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
-  // Cloud Run's disk is the server's own 512 MB memory: without this, every made-up /produkti/… address or photo
+  // Cloud Run's disk is the server's own memory: without this, every made-up /produkti/… address or photo
   // link leaves files there until it crashes. Pages use the size-limited memory cache; the CDN caches photos.
   experimental: { isrFlushToDisk: false },
   images: {
@@ -30,6 +30,10 @@ const nextConfig: NextConfig = {
     return [{
       source: "/sw.js", // never cache the old-worker remover, so browsers always see it
       headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],
+    }, {
+      // Pages (no dot in the path): Google's CDN would keep handing out the old page after an admin save, and can't be told to drop it
+      source: "/((?!_next/)[^.]*)",
+      headers: [{ key: "Cache-Control", value: "private, no-cache" }],
     }, {
       source: "/:path*",
       headers: [

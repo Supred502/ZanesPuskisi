@@ -53,7 +53,7 @@ export function ContentForm({ user }: { user: User }) {
       setStatus("done");
     } catch (err) {
       console.error(err);
-      setError(err instanceof Error && err.message.startsWith("„") ? err.message : "Saglabāt neizdevās. Pārbaudi internetu un mēģini vēlreiz.");
+      setError(err instanceof Error && err.message.startsWith("„") ? err.message : `Saglabāt neizdevās. Pārbaudi internetu un mēģini vēlreiz. (${(err as { code?: string }).code ?? err})`);
       setStatus("");
     }
   }
@@ -125,9 +125,8 @@ export function ContentForm({ user }: { user: User }) {
         ))}
       </fieldset>
 
-      {error && <p role="alert" className="mt-6 rounded-md border border-danger/30 bg-danger/5 p-3 text-danger">{error}</p>}
-
       <div className="sticky bottom-0 mt-8 flex flex-wrap items-center gap-3 border-t border-line bg-bg/95 py-4 backdrop-blur">
+        {error && <p role="alert" className="w-full rounded-md border border-danger/30 bg-danger/5 p-3 text-danger">{error}</p>}
         <button type="submit" className="btn btn-primary !px-8" disabled={busy || !dirty}>{busy ? "Saglabā…" : "Saglabāt izmaiņas"}</button>
         <Link href="/admin" className="btn btn-ghost">{dirty ? "Atcelt" : "Atpakaļ"}</Link>
         <span aria-live="polite" className="text-sm text-ok">{status === "done" && "Saglabāts. Pārlādē veikala lapu, lai redzētu."}</span>

@@ -4,19 +4,33 @@ const MAX = 2000;
 
 const encode = (canvas: HTMLCanvasElement, type: string) => new Promise<Blob | null>((r) => canvas.toBlob(r, type, 0.85));
 
-export async function shrinkImage(file: File): Promise<Blob> {
-  let bmp: ImageBitmap;
+/** Both ways apply the photo's EXIF rotation. */
+async function decode(file: File): Promise<ImageBitmap | HTMLImageElement> {
   try {
-    bmp = await createImageBitmap(file); // applies the photo's EXIF rotation by default
+    return await createImageBitmap(file);
   } catch {
-    throw new Error(`„${file.name}” nevar nolasīt. Izvēlies JPG vai PNG attēlu.`);
+    // Phones can run out of memory on a huge photo here; an <img> can decode it at a smaller size
+    const img = new Image();
+    img.src = URL.createObjectURL(file);
+    try {
+      await img.decode();
+      return img;
+    } finally {
+      URL.revokeObjectURL(img.src);
+    }
   }
+}
+
+export async function shrinkImage(file: File): Promise<Blob> {
+  const bmp = await decode(file).catch(() => {
+    throw new Error(`„${file.name}” nevar nolasīt. Izvēlies citu bildi (JPG vai PNG) vai uztaisi tai ekrānuzņēmumu.`);
+  });
   const scale = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bmp.width * scale);
   canvas.height = Math.round(bmp.height * scale);
   canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-  bmp.close();
+  if (bmp instanceof ImageBitmap) bmp.close();
   // Safari can't encode WebP (it silently returns PNG), so fall back to JPEG there.
   const webp = await encode(canvas, "image/webp");
   const blob = webp?.type === "image/webp" ? webp : await encode(canvas, "image/jpeg");

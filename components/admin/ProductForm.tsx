@@ -133,7 +133,7 @@ export function ProductForm({ id, user, onDone }: { id: string | null; user: Use
       finish({ id: savedId });
     } catch (err) {
       console.error(err);
-      setError(err instanceof Error && err.message.startsWith("„") ? err.message : "Saglabāt neizdevās. Pārbaudi internetu un mēģini vēlreiz.");
+      setError(err instanceof Error && err.message.startsWith("„") ? err.message : `Saglabāt neizdevās. Pārbaudi internetu un mēģini vēlreiz. (${(err as { code?: string }).code ?? err})`);
       setStatus("");
     }
   }
@@ -251,9 +251,8 @@ export function ProductForm({ id, user, onDone }: { id: string | null; user: Use
         </section>
       </div>
 
-      {error && <p role="alert" className="mt-6 rounded-md border border-danger/30 bg-danger/5 p-3 text-danger">{error}</p>}
-
       <div className="sticky bottom-0 mt-8 flex flex-wrap items-center gap-3 border-t border-line bg-bg/95 py-4 backdrop-blur">
+        {error && <p role="alert" className="w-full rounded-md border border-danger/30 bg-danger/5 p-3 text-danger">{error}</p>}
         <button type="submit" className="btn btn-primary !px-8" disabled={busy}>{busy ? status : id ? "Saglabāt izmaiņas" : "Pievienot produktu"}</button>
         {onDone ? <button type="button" className="btn btn-ghost" onClick={() => onDone()} disabled={busy}>Atcelt</button> : <Link href="/admin" className="btn btn-ghost">Atcelt</Link>}
         {id && <button type="button" className="btn btn-danger ml-auto" onClick={del} disabled={busy}><Trash2 className="size-4" aria-hidden />Dzēst</button>}

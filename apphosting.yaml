@@ -3,7 +3,7 @@ runConfig:
   minInstances: 0   # scale to zero: costs nothing when nobody visits
   maxInstances: 1   # one server = one catalogue cache, so an admin save is visible at once (80 visitors at a time is plenty)
   concurrency: 80
-  memoryMiB: 512
+  memoryMiB: 1024   # 512 ran out on 2026-12-26 when a crawler had every photo resized in a row
 
 env:
   - variable: NEXT_PUBLIC_SITE_URL
