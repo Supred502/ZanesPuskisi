@@ -6,6 +6,7 @@ import type { User } from "firebase/auth";
 import { getDoc } from "firebase/firestore";
 import { ChevronLeft, ImagePlus } from "lucide-react";
 import { contentDoc, saveContent, uploadImage } from "@/components/admin/db";
+import { readable } from "@/lib/resize";
 import { PHOTOS, PHOTO_KEYS, TEXT_KEYS, field, sharePhoto, toContent, type PhotoKey, type SiteContent, type TextKey } from "@/lib/content";
 
 const GROUPS = [...new Set(TEXT_KEYS.map((k) => field(k).group))];
@@ -15,7 +16,7 @@ export function ContentForm({ user }: { user: User }) {
   const [saved, setSaved] = useState<SiteContent | null>(null);
   const [texts, setTexts] = useState<Partial<Record<TextKey, string>>>({}); // edited only
   const [files, setFiles] = useState<Partial<Record<PhotoKey, { file: File; url: string }>>>({});
-  const [status, setStatus] = useState<"" | "busy" | "done">("");
+  const [status, setStatus] = useState<"" | "photo" | "busy" | "done">("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -34,7 +35,20 @@ export function ContentForm({ user }: { user: User }) {
   const changed = TEXT_KEYS.filter((k) => texts[k] !== undefined && texts[k] !== saved.texts[k]);
   const newPhotos = PHOTO_KEYS.filter((k) => files[k]);
   const dirty = changed.length + newPhotos.length > 0;
-  const busy = status === "busy";
+  const busy = status === "busy" || status === "photo";
+
+  async function pickPhoto(k: PhotoKey, picked: File) {
+    setStatus("photo");
+    setError("");
+    try {
+      const file = await readable(picked);
+      if (files[k]) URL.revokeObjectURL(files[k].url);
+      setFiles({ ...files, [k]: { file, url: URL.createObjectURL(file) } });
+    } catch (err) {
+      setError((err as Error).message);
+    }
+    setStatus("");
+  }
 
   async function save(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -83,10 +97,7 @@ export function ContentForm({ user }: { user: User }) {
                     onChange={(e) => {
                       const file = e.target.files?.[0];
                       e.target.value = "";
-                      if (!file) return;
-                      if (files[k]) URL.revokeObjectURL(files[k].url);
-                      setFiles({ ...files, [k]: { file, url: URL.createObjectURL(file) } });
-                      setStatus("");
+                      if (file) pickPhoto(k, file);
                     }}
                   />
                 </label>
@@ -127,7 +138,7 @@ export function ContentForm({ user }: { user: User }) {
 
       <div className="sticky bottom-0 mt-8 flex flex-wrap items-center gap-3 border-t border-line bg-bg/95 py-4 backdrop-blur">
         {error && <p role="alert" className="w-full rounded-md border border-danger/30 bg-danger/5 p-3 text-danger">{error}</p>}
-        <button type="submit" className="btn btn-primary !px-8" disabled={busy || !dirty}>{busy ? "Saglabā…" : "Saglabāt izmaiņas"}</button>
+        <button type="submit" className="btn btn-primary !px-8" disabled={busy || !dirty}>{status === "photo" ? "Sagatavo bildi…" : busy ? "Saglabā…" : "Saglabāt izmaiņas"}</button>
         <Link href="/admin" className="btn btn-ghost">{dirty ? "Atcelt" : "Atpakaļ"}</Link>
         <span aria-live="polite" className="text-sm text-ok">{status === "done" && "Saglabāts. Pārlādē veikala lapu, lai redzētu."}</span>
       </div>

@@ -4,6 +4,21 @@ const MAX = 2000;
 
 const encode = (canvas: HTMLCanvasElement, type: string) => new Promise<Blob | null>((r) => canvas.toBlob(r, type, 0.85));
 
+/** HEIC/HEIF by its first bytes: phones don't always give the right name or type. */
+export const isHeic = (head: string) => /^[^]{4}ftyp(hei|hev|mif1|msf1)/.test(head);
+
+/** Turns a phone's HEIC photo into a JPEG, because most browsers can't open HEIC. Anything else comes back as is. */
+export async function readable(file: File): Promise<File> {
+  try {
+    if (!isHeic(new TextDecoder("latin1").decode(await file.slice(0, 12).arrayBuffer()))) return file;
+    const { heicTo } = await import("heic-to/csp"); // 3 MB, so only loaded when someone picks a HEIC
+    return new File([await heicTo({ blob: file, type: "image/jpeg", quality: 0.92 })], file.name, { type: "image/jpeg" });
+  } catch (e) {
+    console.error(e);
+    throw new Error(`„${file.name}” neizdevās atvērt. Pārbaudi internetu un mēģini vēlreiz vai izvēlies citu bildi.`);
+  }
+}
+
 /** Both ways apply the photo's EXIF rotation. */
 async function decode(file: File): Promise<ImageBitmap | HTMLImageElement> {
   try {

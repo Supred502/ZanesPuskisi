@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { User } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { ArrowLeft, ArrowRight, ChevronLeft, ImagePlus, Star, Trash2, X } from "lucide-react";
+import { readable } from "@/lib/resize";
 import { db, removeProduct, saveProduct, uploadImage } from "@/components/admin/db";
 import { useConfirm } from "@/components/Confirm";
 import { CATEGORIES, DEFAULT_CATEGORY, suggestCategory, toProduct } from "@/lib/catalog";
@@ -66,9 +67,19 @@ export function ProductForm({ id, user, onDone }: { id: string | null; user: Use
   });
   useEffect(() => () => picsRef.current.forEach((p) => p.file && URL.revokeObjectURL(p.url)), []);
 
-  function addFiles(files: FileList | File[]) {
+  async function addFiles(files: FileList | File[]) {
     const imgs = Array.from(files).filter((f) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name));
-    setPics((prev) => [...prev, ...imgs.map((file) => ({ file, url: URL.createObjectURL(file) }))]);
+    setError("");
+    setStatus("Sagatavo bildes…");
+    for (const img of imgs) {
+      try {
+        const file = await readable(img);
+        setPics((prev) => [...prev, { file, url: URL.createObjectURL(file) }]);
+      } catch (err) {
+        setError((err as Error).message);
+      }
+    }
+    setStatus("");
   }
   function removePic(i: number) {
     setPics((prev) => {
