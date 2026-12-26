@@ -1,4 +1,4 @@
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://zanespuskisi.lv";
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://zanesmagija.lv";
 export const SITE_NAME = "Zanes Maģija";
 export const TIKTOK_URL = "https://www.tiktok.com/@zanepoznaka";
 

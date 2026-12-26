@@ -9,7 +9,7 @@
   get inspired by past work, and order in one tap on WhatsApp.
 </p>
 
-<p align="center"><a href="https://zanespuskisi.lv"><b>Open the shop</b></a></p>
+<p align="center"><a href="https://zanesmagija.lv"><b>Open the shop</b></a></p>
 
 <p align="center"><img src="docs/screenshots/home.jpg" alt="Zanes Maģija home page"></p>
 

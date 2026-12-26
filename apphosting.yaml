@@ -7,7 +7,7 @@ runConfig:
 
 env:
   - variable: NEXT_PUBLIC_SITE_URL
-    value: https://zanespuskisi.lv
+    value: https://zanesmagija.lv
   - variable: WHATSAPP_PHONE
     secret: WHATSAPP_PHONE   # existing Secret Manager secret, used by /wa
     availability: [RUNTIME]

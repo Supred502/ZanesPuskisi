@@ -17,6 +17,13 @@ const nextConfig: NextConfig = {
   // Old site links still shared around (WhatsApp, TikTok, Google) keep working.
   async redirects() {
     return [
+      // The old domain and www forward to zanesmagija.lv. Not /sw.js: old visitors' browsers must still find the old-worker remover there.
+      {
+        source: "/:path((?!sw\\.js$).*)",
+        has: [{ type: "header", key: "x-forwarded-host", value: "(?:www\\.zanesmagija|(?:www\\.)?zanespuskisi)\\.lv" }],
+        destination: "https://zanesmagija.lv/:path",
+        permanent: true,
+      },
       { source: "/produkti", has: [{ type: "query", key: "p", value: "(?<id>[^/]+)" }], destination: "/produkti/:id", permanent: true },
       { source: "/s/:id", destination: "/produkti/:id", permanent: true },
       { source: "/share/:id", destination: "/produkti/:id", permanent: true },
